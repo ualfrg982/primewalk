@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optimized Cellular Automaton</title>
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    canvas {
+      border: 3px solid #FF0000;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="optimizedAutomatonCanvas" width="1500" height="1500"></canvas>
+
+  <script>
+    const canvas = document.getElementById("optimizedAutomatonCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const gridSize = 500;
+    const cellSize = 3;
+    const maxSteps = 20000;
+
+    const grid = new Array(gridSize * gridSize).fill(0);
+    let ant = { x: Math.floor(gridSize / 2), y: Math.floor(gridSize / 2), direction: 0, steps: 0 };
+
+    function drawGrid() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
+          const index = i * gridSize + j;
+
+          if (i === ant.x && j === ant.y) {
+            // Draw the ant in red
+            ctx.fillStyle = "#FF0000";
+          } else {
+            ctx.fillStyle = grid[index] === 1 ? "#000" : "#FFF";
+          }
+
+          ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    function moveAnt() {
+      const { x, y, direction, steps } = ant;
+
+      // Turn clockwise when the number of steps is a prime number
+      if (isPrime(steps)) {
+        ant.direction = (direction + 1) % 4;
+      }
+
+      // Move forward
+      switch (ant.direction) {
+        case 0: // Up
+          ant.x = (ant.x - 1 + gridSize) % gridSize;
+          break;
+        case 1: // Right
+          ant.y = (ant.y + 1) % gridSize;
+          break;
+        case 2: // Down
+          ant.x = (ant.x + 1) % gridSize;
+          break;
+        case 3: // Left
+          ant.y = (ant.y - 1 + gridSize) % gridSize;
+          break;
+      }
+
+      // Increment the number of steps
+      ant.steps++;
+
+      // Update the cell at the ant's position
+      const index = ant.x * gridSize + ant.y;
+      grid[index] = 1;
+    }
+
+    function isPrime(num) {
+  if (num === 2) return true; // 2 is the only even prime number
+
+  if (num <= 1 || num % 2 === 0) return false;
+  
+  let i = 3;
+  while (i * i <= num) {
+    if (num % i === 0) return false;
+    i += 2; // Increment by 2 to skip even numbers
+  }
+
+  return true;
+}
+
+function moveAnt() {
+  const { x, y, direction, steps } = ant;
+
+  // Turn clockwise when the number of steps is a prime number
+  if ((steps === 2) || (steps % 2 === 1 && isPrime(steps))) {
+    ant.direction = (direction + 1) % 4;
+  }
+
+  // Move forward
+  switch (ant.direction) {
+    case 0: // Up
+      ant.x = (ant.x - 1 + gridSize) % gridSize;
+      break;
+    case 1: // Right
+      ant.y = (ant.y + 1) % gridSize;
+      break;
+    case 2: // Down
+      ant.x = (ant.x + 1) % gridSize;
+      break;
+    case 3: // Left
+      ant.y = (ant.y - 1 + gridSize) % gridSize;
+      break;
+  }
+
+  // Increment the number of steps
+  ant.steps++;
+
+  // Update the cell at the ant's position
+  const index = ant.x * gridSize + ant.y;
+  grid[index] = 1;
+}
+
+    function update() {
+      if (ant.steps < maxSteps) {
+        moveAnt();
+        drawGrid();
+        requestAnimationFrame(update);
+      }
+    }
+
+    update();  // Start the animation
+  </script>
+</body>
+</html>

@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Optimized Cellular Automaton with Prime Jumps</title>
+  <style>
+    body {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    canvas {
+      border: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="optimizedAutomatonCanvas" width="1200" height="1200"></canvas>
+
+  <script>
+    const canvas = document.getElementById("optimizedAutomatonCanvas");
+    const ctx = canvas.getContext("2d");
+
+    const gridSize = 400;
+    const cellSize = 3;
+    const maxSteps = 20000;
+
+    const grid = new Array(gridSize * gridSize).fill(0);
+    let ant = { x: Math.floor(gridSize / 2), y: Math.floor(gridSize / 2), direction: 0, steps: 0, primeIndex: 0 };
+
+    // Generate an array of prime numbers up to maxSteps
+    const primes = generatePrimes(maxSteps);
+
+    function drawGrid() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      for (let i = 0; i < gridSize; i++) {
+        for (let j = 0; j < gridSize; j++) {
+          const index = i * gridSize + j;
+
+          if (i === ant.x && j === ant.y) {
+            // Draw the ant in red
+            ctx.fillStyle = "#FF0000";
+          } else {
+            ctx.fillStyle = grid[index] === 1 ? "#000" : "#FFF";
+          }
+
+          ctx.fillRect(j * cellSize, i * cellSize, cellSize, cellSize);
+        }
+      }
+    }
+
+    function moveAnt() {
+      const { steps, primeIndex } = ant;
+
+      // Jump to the next prime position
+      const nextPrimeIndex = primeIndex + 1;
+      const distanceToNextPrime = primes[nextPrimeIndex] - primes[primeIndex];
+
+      // Turn clockwise every step
+      ant.direction = (ant.direction + 1) % 4;
+
+      // Move forward by the calculated distance
+      switch (ant.direction) {
+        case 0: // Up
+          ant.x = (ant.x - distanceToNextPrime + gridSize) % gridSize;
+          break;
+        case 1: // Right
+          ant.y = (ant.y + distanceToNextPrime) % gridSize;
+          break;
+        case 2: // Down
+          ant.x = (ant.x + distanceToNextPrime) % gridSize;
+          break;
+        case 3: // Left
+          ant.y = (ant.y - distanceToNextPrime + gridSize) % gridSize;
+          break;
+      }
+
+      // Increment the number of steps and update primeIndex
+      ant.steps++;
+      ant.primeIndex = nextPrimeIndex;
+
+      // Mark the entire path between the current and next prime positions
+      markPath(distanceToNextPrime);
+    }
+
+    function markPath(distance) {
+      const { x, y, direction } = ant;
+
+      // Iterate over positions between the current and next prime positions
+      for (let i = 0; i <= distance; i++) {
+        let newX, newY;
+
+        // Calculate new position based on the ant's movement direction with 2 extra turns
+        switch ((direction + 2) % 4) {
+          case 0: // Up
+            newX = (x - i + gridSize) % gridSize;
+            newY = y;
+            break;
+          case 1: // Right
+            newX = x;
+            newY = (y + i) % gridSize;
+            break;
+          case 2: // Down
+            newX = (x + i) % gridSize;
+            newY = y;
+            break;
+          case 3: // Left
+            newX = x;
+            newY = (y - i + gridSize) % gridSize;
+            break;
+        }
+
+        const index = newX * gridSize + newY;
+        grid[index] = 1;
+      }
+    }
+
+    function generatePrimes(max) {
+      const sieve = new Array(max + 1).fill(true);
+      sieve[0] = sieve[1] = false;
+
+      for (let i = 2; i * i <= max; i++) {
+        if (sieve[i]) {
+          for (let j = i * i; j <= max; j += i) {
+            sieve[j] = false;
+          }
+        }
+      }
+
+      return sieve.reduce((primes, isPrime, index) => {
+        if (isPrime) primes.push(index);
+        return primes;
+      }, []);
+    }
+
+    function update() {
+      if (ant.steps < maxSteps) {
+        moveAnt();
+        drawGrid();
+        requestAnimationFrame(update);
+      }
+    }
+
+    update();  // Start the animation
+  </script>
+</body>
+</html>
